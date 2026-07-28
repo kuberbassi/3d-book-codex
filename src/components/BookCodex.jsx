@@ -7,7 +7,12 @@ export default function BookCodex({ projectData = [] }) {
   const stickyRef = useRef(null);
   const bookContainerRef = useRef(null);
   const [currentSheet, setCurrentSheet] = useState(0); // 0 = Closed cover, 1 = Cover flipped, 2 = Sheet 0 flipped, etc.
+  const [displayProjects, setDisplayProjects] = useState(() => (
+    Array.isArray(projectData) ? projectData : []
+  ));
   const isAnimatingRef = useRef(false);
+  const currentSheetRef = useRef(0);
+  const previousProjectDataRef = useRef(projectData);
   
   const sheetRefs = useRef([]);
   sheetRefs.current = [];
@@ -15,10 +20,6 @@ export default function BookCodex({ projectData = [] }) {
   const coverRef = useRef(null);
   const outsideSpineRef = useRef(null);
   const insideSpineRef = useRef(null);
-
-  const displayProjects = useMemo(() => {
-    return Array.isArray(projectData) ? projectData : [];
-  }, [projectData]);
 
   const { bookSheets, indexChunks } = useMemo(() => {
     const INDEX_ITEMS_PER_PAGE = 10;
@@ -59,11 +60,6 @@ export default function BookCodex({ projectData = [] }) {
       });
     });
 
-    pages.push({
-      type: 'end',
-      pageNumber: currentPageNumber++
-    });
-
     const sheets = [];
     for (let i = 0; i < pages.length; i += 2) {
       sheets.push({
@@ -77,9 +73,12 @@ export default function BookCodex({ projectData = [] }) {
 
   const totalSheets = bookSheets.length + 1; // Cover + inner sheets
 
-  const handleOpenLink = (url) => {
-    if (url && url !== '#') {
-      window.open(url, '_blank', 'noopener,noreferrer');
+  const getExternalUrl = (url) => {
+    if (!url || url === '#') return null;
+    try {
+      return new URL(url, window.location.origin).href;
+    } catch {
+      return null;
     }
   };
 
@@ -101,6 +100,57 @@ export default function BookCodex({ projectData = [] }) {
     if (outsideSpineRef.current) gsap.set(outsideSpineRef.current, { opacity: 1 });
     if (insideSpineRef.current) gsap.set(insideSpineRef.current, { opacity: 0 });
   }, [bookSheets.length]);
+
+  // Keep the current pages mounted while closing the book, then swap in the
+  // newly synced repositories once every rotated sheet is safely reset.
+  useEffect(() => {
+    if (previousProjectDataRef.current === projectData) return;
+    previousProjectDataRef.current = projectData;
+    const nextProjects = Array.isArray(projectData) ? projectData : [];
+    const openSheet = currentSheetRef.current;
+
+    gsap.killTweensOf([coverRef.current, ...sheetRefs.current].filter(Boolean));
+    isAnimatingRef.current = true;
+
+    if (openSheet === 0) {
+      setDisplayProjects(nextProjects);
+      isAnimatingRef.current = false;
+      return;
+    }
+
+    const sheetsCount = bookSheets.length;
+    const timeline = gsap.timeline({
+      defaults: { duration: 0.28, ease: 'power2.inOut', force3D: true },
+      onComplete: () => {
+        currentSheetRef.current = 0;
+        setCurrentSheet(0);
+        setDisplayProjects(nextProjects);
+        isAnimatingRef.current = false;
+      }
+    });
+
+    for (let sheetPosition = openSheet - 1; sheetPosition >= 1; sheetPosition -= 1) {
+      const sheetIdx = sheetPosition - 1;
+      const sheetEl = sheetRefs.current[sheetIdx];
+      if (!sheetEl) continue;
+      timeline.set(sheetEl, { zIndex: sheetsCount - sheetIdx + 5 });
+      timeline.to(sheetEl, {
+        rotateY: 0,
+        z: (sheetsCount - sheetIdx + 1) * 4
+      });
+    }
+
+    timeline
+      .set(coverRef.current, { zIndex: sheetsCount + 20 })
+      .to(coverRef.current, {
+        rotateY: 0,
+        z: (sheetsCount + 2) * 4
+      })
+      .to(outsideSpineRef.current, { opacity: 1, duration: 0.2 }, '<')
+      .to(insideSpineRef.current, { opacity: 0, duration: 0.2 }, '<');
+
+    return () => timeline.kill();
+  }, [projectData]);
 
   const flipToSheet = (targetIndex) => {
     if (isAnimatingRef.current) return;
@@ -172,6 +222,7 @@ export default function BookCodex({ projectData = [] }) {
         },
         onComplete: () => {
           gsap.set(targetEl, { willChange: 'auto' });
+          currentSheetRef.current = targetIndex;
           setCurrentSheet(targetIndex);
           isAnimatingRef.current = false;
         }
@@ -206,14 +257,28 @@ export default function BookCodex({ projectData = [] }) {
             <h2>{project.title}</h2>
             <p>{project.desc || 'GitHub repository details synced to codex.'}</p>
             <div className="book-project-actions">
-              {project.link && (
-                <button onClick={(e) => { e.stopPropagation(); handleOpenLink(project.link); }} className="book-text-btn">
+              {getExternalUrl(project.link) && (
+                <a
+                  href={getExternalUrl(project.link)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="book-text-btn"
+                >
                   LIVE
-                </button>
+                </a>
               )}
-              <button onClick={(e) => { e.stopPropagation(); handleOpenLink(project.github || '#'); }} className="book-text-btn">
-                SOURCE
-              </button>
+              {getExternalUrl(project.github) && (
+                <a
+                  href={getExternalUrl(project.github)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="book-text-btn"
+                >
+                  SOURCE
+                </a>
+              )}
               <div className="page-tech-tags" style={{ marginLeft: 'auto' }}>
                 {(project.tech || []).slice(0, 2).map((t, idx) => <span key={idx}>{t}</span>)}
               </div>
@@ -261,20 +326,6 @@ export default function BookCodex({ projectData = [] }) {
     if (page.type === 'projects') {
       return renderProjectSpread(page.projects, page.pageNumber, page.chapterNumber);
     }
-    if (page.type === 'end') {
-      return (
-        <div className="mp-parchmentPage book-end">
-          <h3>THE PACT</h3>
-          <p>An ongoing record of systems, experiments, and creative builds.</p>
-          <div className="book-runes" style={{ margin: '24px 0', fontSize: '1.2rem', color: 'var(--book-gold-dark)', letterSpacing: '4px' }}>
-            ✦ ✧ ✶ ✵ ✧ ✦
-          </div>
-          <div style={{ fontSize: '0.62rem', opacity: 0.5, fontFamily: "'JetBrains Mono', monospace" }}>
-            ARCHIVE COMPILER • ACTIVE
-          </div>
-        </div>
-      );
-    }
     return null;
   };
 
@@ -289,10 +340,18 @@ export default function BookCodex({ projectData = [] }) {
           
           <div className="mp-bookBackCover" style={{ transformStyle: 'preserve-3d' }}>
             <div className="mp-pageSide page-front" style={{ transform: 'translateZ(-1px)' }}>
-              <div className="mp-parchmentPage book-end-cover">
-                <div className="book-runes" style={{ margin: 'auto', fontSize: '1.2rem', color: 'rgba(139, 107, 61, 0.25)', letterSpacing: '4px' }}>
+              <div className="mp-parchmentPage book-end book-end-cover">
+                <span className="book-end-kicker">END OF THE CURRENT VOLUME</span>
+                <h3>THE PACT</h3>
+                <div className="book-end-rule" aria-hidden="true" />
+                <p>
+                  Every finished work leaves a mark.<br />
+                  Every unfinished idea leaves a door.
+                </p>
+                <div className="book-runes">
                   ✦ ✧ ✶ ✵ ✧ ✦
                 </div>
+                <span className="book-end-signature">THE ARCHIVE CONTINUES</span>
               </div>
             </div>
           </div>
@@ -307,15 +366,9 @@ export default function BookCodex({ projectData = [] }) {
                 style={{ transformStyle: 'preserve-3d' }}
               >
                 <div className="mp-pageSide page-front" style={{ transform: 'translateZ(1px)' }}>
-                  <div className="page-turn-zone right-zone" onClick={handleNext}>
-                    <span className="page-turn-arrow">›</span>
-                  </div>
                   {renderPage(sheet.front)}
                 </div>
                 <div className="mp-pageSide page-back" style={{ transform: 'rotateY(180deg) translateZ(1px)' }}>
-                  <div className="page-turn-zone left-zone" onClick={handlePrev}>
-                    <span className="page-turn-arrow">‹</span>
-                  </div>
                   {renderPage(sheet.back)}
                 </div>
               </div>
@@ -358,9 +411,6 @@ export default function BookCodex({ projectData = [] }) {
             </div>
             
             <div className="mp-pageSide cover-back" style={{ transform: 'rotateY(180deg) translateZ(1px)' }}>
-              <div className="page-turn-zone left-zone" onClick={handlePrev}>
-                <span className="page-turn-arrow">‹</span>
-              </div>
               <div className="mp-parchmentPage book-index">
                 <h3>THE INVENTORY</h3>
                 <p>An evolving archive of systems, tools, experiments, and creative builds.</p>
@@ -392,13 +442,17 @@ export default function BookCodex({ projectData = [] }) {
         </button>
 
         <span className="book-nav-indicator">
-          {currentSheet === 0 ? 'COVER CLOSED' : `SHEET ${currentSheet} OF ${totalSheets - 1}`}
+          {currentSheet === 0
+            ? 'COVER CLOSED'
+            : currentSheet === totalSheets
+              ? 'THE PACT'
+              : `SHEET ${currentSheet} OF ${bookSheets.length}`}
         </span>
 
         <button 
           className="book-nav-btn" 
           onClick={handleNext} 
-          disabled={currentSheet === totalSheets - 1}
+          disabled={currentSheet === totalSheets}
         >
           NEXT ›
         </button>
