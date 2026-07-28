@@ -1,10 +1,8 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import gsap from 'gsap';
 import './BookCodex.css';
 
 export default function BookCodex({ projectData = [] }) {
-  const containerRef = useRef(null);
-  const stickyRef = useRef(null);
   const bookContainerRef = useRef(null);
   const [currentSheet, setCurrentSheet] = useState(0); // 0 = Closed cover, 1 = Cover flipped, 2 = Sheet 0 flipped, etc.
   const isAnimatingRef = useRef(false);
@@ -16,58 +14,64 @@ export default function BookCodex({ projectData = [] }) {
   const outsideSpineRef = useRef(null);
   const insideSpineRef = useRef(null);
 
-  const displayProjects = projectData && projectData.length > 0 ? projectData : [];
+  const displayProjects = useMemo(() => {
+    return Array.isArray(projectData) ? projectData : [];
+  }, [projectData]);
 
-  const INDEX_ITEMS_PER_PAGE = 10;
-  const indexChunks = [];
-  for (let i = 0; i < displayProjects.length; i += INDEX_ITEMS_PER_PAGE) {
-    indexChunks.push({
-      chunk: displayProjects.slice(i, i + INDEX_ITEMS_PER_PAGE),
-      startIndex: i
-    });
-  }
-
-  const pagesList = [];
-  let currentPageNumber = 1;
-
-  if (indexChunks.length > 1) {
-    for (let i = 1; i < indexChunks.length; i++) {
-      pagesList.push({
-        type: 'index',
-        projects: indexChunks[i].chunk,
-        startIndex: indexChunks[i].startIndex,
-        pageNumber: currentPageNumber++
+  const { bookSheets, indexChunks } = useMemo(() => {
+    const INDEX_ITEMS_PER_PAGE = 10;
+    const chunks = [];
+    for (let i = 0; i < displayProjects.length; i += INDEX_ITEMS_PER_PAGE) {
+      chunks.push({
+        chunk: displayProjects.slice(i, i + INDEX_ITEMS_PER_PAGE),
+        startIndex: i
       });
     }
-  }
 
-  // Group projects into Chapters of 2
-  const projectChapters = [];
-  for (let i = 0; i < displayProjects.length; i += 2) {
-    projectChapters.push(displayProjects.slice(i, i + 2));
-  }
+    const pages = [];
+    let currentPageNumber = 1;
 
-  projectChapters.forEach((chapter, index) => {
-    pagesList.push({
-      type: 'projects',
-      projects: chapter,
-      pageNumber: currentPageNumber++,
-      chapterNumber: index + 1
+    if (chunks.length > 1) {
+      for (let i = 1; i < chunks.length; i++) {
+        pages.push({
+          type: 'index',
+          projects: chunks[i].chunk,
+          startIndex: chunks[i].startIndex,
+          pageNumber: currentPageNumber++
+        });
+      }
+    }
+
+    // Group projects into Chapters of 2
+    const projectChapters = [];
+    for (let i = 0; i < displayProjects.length; i += 2) {
+      projectChapters.push(displayProjects.slice(i, i + 2));
+    }
+
+    projectChapters.forEach((chapter, index) => {
+      pages.push({
+        type: 'projects',
+        projects: chapter,
+        pageNumber: currentPageNumber++,
+        chapterNumber: index + 1
+      });
     });
-  });
 
-  pagesList.push({
-    type: 'end',
-    pageNumber: currentPageNumber++
-  });
-
-  const bookSheets = [];
-  for (let i = 0; i < pagesList.length; i += 2) {
-    bookSheets.push({
-      front: pagesList[i],
-      back: pagesList[i + 1] || null
+    pages.push({
+      type: 'end',
+      pageNumber: currentPageNumber++
     });
-  }
+
+    const sheets = [];
+    for (let i = 0; i < pages.length; i += 2) {
+      sheets.push({
+        front: pages[i],
+        back: pages[i + 1] || null
+      });
+    }
+
+    return { bookSheets: sheets, indexChunks: chunks };
+  }, [displayProjects]);
 
   const totalSheets = bookSheets.length + 1; // Cover + inner sheets
 
@@ -148,17 +152,24 @@ export default function BookCodex({ projectData = [] }) {
     }
 
     if (targetEl) {
+      gsap.killTweensOf(targetEl);
+      gsap.set(targetEl, { willChange: 'transform' });
+      let zIndexSet = false;
+
       gsap.to(targetEl, {
         rotateY: finalRotate,
         z: finalZ,
         duration: 0.75,
         ease: "power2.inOut",
+        force3D: true,
         onUpdate: function() {
-          if (this.progress() > 0.5) {
+          if (!zIndexSet && this.progress() >= 0.5) {
             gsap.set(targetEl, { zIndex: targetZIndex });
+            zIndexSet = true;
           }
         },
         onComplete: () => {
+          gsap.set(targetEl, { willChange: 'auto' });
           setCurrentSheet(targetIndex);
           isAnimatingRef.current = false;
         }
@@ -186,7 +197,7 @@ export default function BookCodex({ projectData = [] }) {
       <span className="page-project-kicker">PROJECT LEDGER {String(chapterNumber).padStart(2, '0')}</span>
       <div className="book-project-ledger">
         {chapterProjects.length > 0 ? chapterProjects.map((project, index) => (
-          <article className="book-project-entry" key={project.projectId || `${project.title}-${index}`}>
+          <article className="book-project-entry" key={project.id || project.projectId || `${project.title}-${index}`}>
             <span className="book-entry-number">
               {String(pageNumber).padStart(2, '0')}.{index + 1}
             </span>
@@ -236,7 +247,7 @@ export default function BookCodex({ projectData = [] }) {
             {page.projects.map((project, idx) => {
               const actualIdx = page.startIndex + idx;
               return (
-                <li key={project.projectId || `${project.title}-${actualIdx}`}>
+                <li key={project.id || project.projectId || `${project.title}-${actualIdx}`}>
                   {String(actualIdx + 1).padStart(2, '0')}. {project.title}
                 </li>
               );
@@ -353,7 +364,7 @@ export default function BookCodex({ projectData = [] }) {
                 <p>An evolving archive of systems, tools, experiments, and creative builds.</p>
                 <ul className="book-index-list" style={{ maxHeight: 'none' }}>
                   {(indexChunks[0]?.chunk || []).map((project, idx) => (
-                    <li key={project.projectId || `${project.title}-${idx}`}>
+                    <li key={project.id || project.projectId || `${project.title}-${idx}`}>
                       {String(idx + 1).padStart(2, '0')}. {project.title}
                     </li>
                   ))}

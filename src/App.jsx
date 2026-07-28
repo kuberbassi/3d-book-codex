@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BookCodex from './components/BookCodex.jsx';
 import { fetchGitHubRepos, MOCK_PROJECTS } from './data/githubFetcher.js';
 
@@ -20,14 +19,11 @@ export default function App() {
       touchMultiplier: 2,
     });
 
-    lenis.on('scroll', ScrollTrigger.update);
-
     const updateLenis = (time) => {
       lenis.raf(time * 1000);
     };
 
     gsap.ticker.add(updateLenis);
-    gsap.ticker.lagSmoothing(0);
 
     return () => {
       lenis.destroy();
@@ -38,12 +34,23 @@ export default function App() {
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
-    fetchGitHubRepos(username).then(data => {
-      if (isMounted) {
-        setRepos(data);
-        setLoading(false);
-      }
-    });
+    fetchGitHubRepos(username)
+      .then(data => {
+        if (isMounted) {
+          setRepos(data || MOCK_PROJECTS);
+        }
+      })
+      .catch(err => {
+        console.error('Error fetching user repositories:', err);
+        if (isMounted) {
+          setRepos(MOCK_PROJECTS);
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoading(false);
+        }
+      });
     return () => { isMounted = false; };
   }, [username]);
 

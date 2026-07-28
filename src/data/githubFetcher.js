@@ -4,6 +4,7 @@
 
 export const MOCK_PROJECTS = [
   {
+    id: "mock-1",
     title: "Zenith OS",
     desc: "Next-generation spatial workspace and web desktop environment built with WebGL and React.",
     tech: ["React", "WebGL", "TypeScript"],
@@ -13,6 +14,7 @@ export const MOCK_PROJECTS = [
     github: "https://github.com/kuberbassi"
   },
   {
+    id: "mock-2",
     title: "Adhikar AI",
     desc: "AI-driven legal assistance and civic awareness engine trained on constitutional frameworks.",
     tech: ["Python", "PyTorch", "FastAPI"],
@@ -22,6 +24,7 @@ export const MOCK_PROJECTS = [
     github: "https://github.com/kuberbassi"
   },
   {
+    id: "mock-3",
     title: "Chrono-Trace",
     desc: "High-frequency distributed trace visualizer for microservice telemetry architectures.",
     tech: ["Go", "WebAssembly", "Rust"],
@@ -31,6 +34,7 @@ export const MOCK_PROJECTS = [
     github: "https://github.com/kuberbassi"
   },
   {
+    id: "mock-4",
     title: "Resonance Engine",
     desc: "Real-time browser audio synthesis & spatial audio reverb engine.",
     tech: ["WebAudio", "JavaScript", "DSP"],
@@ -40,6 +44,7 @@ export const MOCK_PROJECTS = [
     github: "https://github.com/kuberbassi"
   },
   {
+    id: "mock-5",
     title: "Aether UI",
     desc: "Futuristic dark-mode UI component system designed for dense analytical applications.",
     tech: ["CSS", "React", "Framer"],
@@ -49,6 +54,7 @@ export const MOCK_PROJECTS = [
     github: "https://github.com/kuberbassi"
   },
   {
+    id: "mock-6",
     title: "Hyper-Grid DB",
     desc: "Embedded in-memory column storage engine optimized for telemetry indexing.",
     tech: ["C++", "SIMD", "CMake"],
@@ -67,6 +73,7 @@ export async function fetchGitHubRepos(username = 'kuberbassi') {
     
     if (Array.isArray(data) && data.length > 0) {
       return data.map(repo => ({
+        id: repo.id || repo.name,
         title: repo.name.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
         desc: repo.description || 'Public GitHub repository auto-synced to book codex.',
         tech: [repo.language || 'Code', `★ ${repo.stargazers_count}`].filter(Boolean),
@@ -81,3 +88,4 @@ export async function fetchGitHubRepos(username = 'kuberbassi') {
   }
   return MOCK_PROJECTS;
 }
+

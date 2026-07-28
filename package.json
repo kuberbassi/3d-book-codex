@@ -1,9 +1,22 @@
 {
   "name": "3d-book-codex",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
   "type": "module",
-  "description": "An open-source 3D scroll-linked page-flip book component for React",
+  "description": "An open-source 3D interactive page-flip book component for React powered by GSAP",
+  "author": "Kuber Bassi",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "3d",
+    "book",
+    "page-flip",
+    "gsap",
+    "lenis",
+    "component",
+    "portfolio",
+    "github-showcase"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -21,3 +34,4 @@
     "vite": "^6.0.7"
   }
 }
+
