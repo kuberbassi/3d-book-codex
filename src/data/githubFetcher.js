@@ -74,7 +74,9 @@ export async function fetchGitHubRepos(username = 'kuberbassi') {
     if (Array.isArray(data) && data.length > 0) {
       return data.map(repo => ({
         id: repo.id || repo.name,
-        title: repo.name.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+        // GitHub repository names are case-sensitive display data. Preserve the
+        // exact spelling, separators, and capitalization returned by the API.
+        title: repo.name,
         desc: repo.description || 'Public GitHub repository auto-synced to book codex.',
         tech: [repo.language || 'Code', `★ ${repo.stargazers_count}`].filter(Boolean),
         language: repo.language || 'Code',
@@ -88,4 +90,3 @@ export async function fetchGitHubRepos(username = 'kuberbassi') {
   }
   return MOCK_PROJECTS;
 }
-
