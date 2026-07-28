@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import './BookCodex.css';
 
 export default function BookCodex({ projectData = [] }) {
+  const containerRef = useRef(null);
+  const stickyRef = useRef(null);
   const bookContainerRef = useRef(null);
   const [currentSheet, setCurrentSheet] = useState(0); // 0 = Closed cover, 1 = Cover flipped, 2 = Sheet 0 flipped, etc.
   const isAnimatingRef = useRef(false);
