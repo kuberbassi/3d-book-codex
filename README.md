@@ -3,7 +3,7 @@
 [![React](https://img.shields.io/badge/React-19-blue.svg?logo=react)](https://react.dev/)
 [![GSAP](https://img.shields.io/badge/GSAP-3.14-green.svg?logo=greensock)](https://greensock.com/gsap/)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg?logo=vite)](https://vitejs.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-yellow.svg)](LICENSE)
 
 An interactive, hardware-accelerated **3D page-flip book component for React** powered by **GSAP**. Designed for showcasing GitHub repositories, digital archives, project portfolios, or interactive documentation with a realistic leather & parchment codex experience.
 
@@ -170,4 +170,6 @@ The book aesthetic can be customized using CSS custom properties in `src/compone
 
 ## 📜 License
 
-MIT © [Kuber Bassi](https://github.com/kuberbassi)
+Apache-2.0 © [Kuber Bassi](https://github.com/kuberbassi)
+
+Copyright © 2026 Kuber Bassi. Original project source code is licensed under the [Apache License 2.0](LICENSE). Third-party components and assets retain their own licenses and notices.

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "An open-source 3D interactive page-flip book component for React powered by GSAP",
   "author": "Kuber Bassi",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": [
     "react",
     "3d",
