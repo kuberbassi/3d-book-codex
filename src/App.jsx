@@ -64,10 +64,10 @@ export default function App() {
   return (
     <div className="demo-container">
       <header className="demo-header">
-        <span className="badge">✦ OPEN SOURCE COMPONENT ✦</span>
+        <span className="badge">Open source component</span>
         <h1 className="demo-title">3D Scroll-Linked Book Codex</h1>
         <p className="demo-subtitle">
-          An interactive, hardware-accelerated 3D page-flip codex designed for showcasing GitHub repositories and public projects.
+          An interactive page-flip book for GitHub repositories and public projects.
         </p>
 
         <div className="controls-bar">

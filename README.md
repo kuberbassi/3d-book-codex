@@ -5,7 +5,7 @@
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg?logo=vite)](https://vitejs.dev/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-yellow.svg)](LICENSE)
 
-An interactive, hardware-accelerated **3D page-flip book component for React** powered by **GSAP**. Designed for showcasing GitHub repositories, digital archives, project portfolios, or interactive documentation with a realistic leather & parchment codex experience.
+An interactive, **3D page-flip book component for React** powered by **GSAP**. Designed for showcasing GitHub repositories, digital archives, project portfolios, or interactive documentation with a realistic leather & parchment codex experience.
 
 ---
 
@@ -22,6 +22,12 @@ An interactive, hardware-accelerated **3D page-flip book component for React** p
 - **Fully Responsive**: Adapts seamlessly across desktop, tablet, and mobile screens.
 
 ---
+
+## Rendering and integration
+
+`BookCodex` accepts a `projectData` array. It groups projects into chapters of two, creates index pages in groups of ten, and pairs pages into front/back sheets. CSS supplies the perspective and page surfaces; GSAP rotates the cover and sheets while adjusting depth and stacking. When project data changes, the component closes the existing book before replacing its pages. Corner controls and arrow keys navigate the sheets.
+
+The example below imports the component from this repository; it is not presented as a published npm package. The GitHub fetcher maps repositories into project records and provides mock data when fetching fails. Supply your own project data and test behavior for your target screen sizes and reduced-motion needs.
 
 ## 📁 Directory Structure
 
