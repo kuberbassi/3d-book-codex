@@ -748,3 +748,19 @@
     font-size: 1.1rem;
   }
 }
+@media (max-width: 640px) {
+  .mp-bookSticky { height: 420px; }
+  .book-nav-bar { max-width: 100%; gap: 8px; padding: 8px; }
+  .book-nav-btn { padding: 8px 10px; letter-spacing: 0; }
+  .book-nav-indicator { min-width: 0; flex: 1; letter-spacing: 0; }
+  .mp-parchmentPage { overflow-y: auto; }
+  .page-front .project-ledger-page { padding: 16px 12px 36px 22px !important; }
+  .page-back .project-ledger-page { padding: 16px 22px 36px 12px !important; }
+  .book-project-entry { padding: 8px; }
+  .book-project-entry h2 { font-size: .8rem; }
+  .book-project-entry p { font-size: .62rem; }
+  .cover-magical-symbol { width: min(160px, 65%); height: auto; aspect-ratio: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .symbol-outer-ring { animation: none; }
+}

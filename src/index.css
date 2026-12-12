@@ -213,3 +213,42 @@ header.demo-header {
 .props-table td.prop-name {
   color: var(--accent-cyan);
 }
+
+/* The interface takes its colour from the book, with quieter surfaces around it. */
+:root { --bg-dark: #11110f; --panel-bg: #1a1a17; --accent-gold: #d7bd83; --accent-cyan: #b8c8bd; --text-main: #f4f1e8; --text-muted: #b2b1a7; --border-color: #ffffff1c; }
+body { background-image: none; }
+.demo-container { padding-bottom: 0; }
+header.demo-header { padding-top: clamp(2rem, 6vw, 5rem); }
+.demo-title { font-family: 'Inter', sans-serif; font-weight: 700; font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1.05; letter-spacing: -.045em; }
+.demo-subtitle { max-width: 42rem; }
+.controls-bar { background: transparent; border: 0; padding: 0; backdrop-filter: none; }
+.input-group { background: var(--panel-bg); padding: 6px 6px 6px 16px; }
+.input-group input { min-width: 0; }
+.btn { transition: background-color .2s ease, color .2s ease; }
+.btn-primary:hover { box-shadow: none; }
+.documentation { padding-top: clamp(3rem, 7vw, 6rem); }
+.demo-section-heading { font-family: 'Inter', sans-serif; font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -.03em; color: var(--text-main); text-align: left; margin: 0 0 1.5rem; }
+.docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.doc-card { min-width: 0; }
+.table-scroll { overflow-x: auto; }
+.props-table { min-width: 560px; }
+.site-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 5rem; padding: 24px 0 32px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: .85rem; }
+.site-footer a { color: var(--text-main); text-decoration: none; }
+.site-footer nav { display: flex; gap: 8px; }
+.site-footer nav a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--text-muted); border-radius: 8px; }
+.site-footer nav a:hover { color: var(--text-main); background: #ffffff0d; }
+.site-footer svg { width: 20px; height: 20px; }
+:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .demo-container { padding-inline: 16px; }
+  header.demo-header { padding-top: 2rem; margin-bottom: 1rem; }
+  .demo-title { font-size: clamp(2.25rem, 10vw, 3.6rem); }
+  .demo-subtitle { font-size: 1rem; }
+  .controls-bar { margin-bottom: 1rem; }
+  .input-group { width: 100%; flex-wrap: wrap; padding: 12px; gap: 10px; }
+  .input-group label { width: 100%; }
+  .input-group input { flex: 1; width: auto; }
+  .docs-grid { grid-template-columns: 1fr; gap: 12px; }
+  .doc-card { padding: 20px; }
+  .site-footer { margin-top: 3rem; }
+}
