@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import gsap from 'gsap';
 import './BookCodex.css';
 
@@ -438,7 +439,7 @@ export default function BookCodex({ projectData = [] }) {
           onClick={handlePrev} 
           disabled={currentSheet === 0}
         >
-          ‹ PREVIOUS
+          <CaretLeft size={16} aria-hidden="true" /> PREVIOUS
         </button>
 
         <span className="book-nav-indicator">
@@ -454,7 +455,7 @@ export default function BookCodex({ projectData = [] }) {
           onClick={handleNext} 
           disabled={currentSheet === totalSheets}
         >
-          NEXT ›
+          NEXT <CaretRight size={16} aria-hidden="true" />
         </button>
       </div>
     </div>
